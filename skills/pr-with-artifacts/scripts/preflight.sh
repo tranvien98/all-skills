@@ -28,6 +28,7 @@ version=$(gh --version | head -1 | awk '{print $3}')
 oldest=$(printf '2.99.0\n%s\n' "$version" | sort -V | head -1)
 if [ "$oldest" = "2.99.0" ]; then echo "gh=ok $version"; else echo "gh=old $version"; fi
 gh auth status -h github.com >/dev/null 2>&1 || { echo "gh=noauth"; exit 1; }
+if gh pr-artifact --help >/dev/null 2>&1; then echo "pr_artifact=ok"; else echo "pr_artifact=missing"; fi
 
 default=$(gh repo view "$repo" --json defaultBranchRef --jq .defaultBranchRef.name)
 bases=$(gh pr list -R "$repo" --state merged --limit 60 --json baseRefName,headRefName --jq '

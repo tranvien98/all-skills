@@ -12,14 +12,14 @@ flowchart LR
   C --> D[Bạn soát ảnh, video]
   D --> E["/pr-with-artifacts"]
   B -- Không --> E
-  E --> F[PR có ảnh, video<br/>và link trang hướng dẫn]
+  E --> F[PR có ảnh, video<br/>và hướng dẫn trong tab Artifacts]
 ```
 
 ## Danh sách skill
 
 | Skill | Gọi bằng | Làm gì |
 |---|---|---|
-| [pr-with-artifacts](skills/pr-with-artifacts/SKILL.md) | `/pr-with-artifacts` | Push nhánh, tạo hoặc cập nhật PR có ảnh, video ngay trong mô tả, kèm link một trang hướng dẫn HTML |
+| [pr-with-artifacts](skills/pr-with-artifacts/SKILL.md) | `/pr-with-artifacts` | Push nhánh, tạo hoặc cập nhật PR có ảnh, video ngay trong mô tả, kèm tài liệu hướng dẫn trong tab Artifacts |
 | [evidence-plans](skills/evidence-plans/SKILL.md) | `/evidence-plans` | Gợi ý các trường hợp cần bằng chứng để bạn chọn, chốt vào `plan.md`. Chưa chụp, chưa quay |
 | [evidence-screenshot](skills/evidence-screenshot/SKILL.md) | `/evidence-screenshot` | Chụp ảnh từng trường hợp, khoanh vùng đánh số, gom vào một file HTML |
 | [evidence-video](skills/evidence-video/SKILL.md) | `/evidence-video` | Quay video thao tác, mỗi trường hợp một file mp4 có phụ đề và con trỏ chuột |
@@ -34,6 +34,7 @@ flowchart LR
 | Claude Code | Tất cả | |
 | git | Tất cả | Kho cần có remote `origin` |
 | [GitHub CLI](https://cli.github.com) từ 2.99.0 | `pr-with-artifacts` | Đã chạy `gh auth login`. Bản cũ hơn không có cờ `--attach` |
+| Tiện ích [gh-pr-artifact](https://github.com/github/gh-pr-artifact) của GitHub | `pr-with-artifacts` | `gh extension install github/gh-pr-artifact`. Đăng tài liệu vào tab Artifacts của PR |
 | Python 3 | `pr-with-artifacts` | Đổi tên file ảnh, video sang không dấu |
 | Node.js từ 20 | evidence | |
 | Google Chrome | evidence | Script điều khiển Chrome cài sẵn trên máy, không tải trình duyệt riêng |
@@ -132,10 +133,10 @@ Tham số đều tùy chọn: nhánh đích, `draft`, đường dẫn ảnh ho�
 Bạn nhận được:
 
 - **Mô tả PR** tiếng Anh: tóm tắt, ảnh và video chạy ngay tại chỗ, kết quả test, mức rủi ro khi merge.
-- **Trang hướng dẫn** tiếng Việt dạng artifact trên claude.ai: trước và sau, cách dùng, cách tự kiểm tra, việc cần làm khi deploy.
+- **Trang hướng dẫn HTML** tiếng Việt trong tab **Artifacts** của PR, video nằm ở một tài liệu riêng cạnh đó: trước và sau, cách dùng, cách tự kiểm tra, việc cần làm khi deploy.
 
 > [!IMPORTANT]
-> Artifact mới tạo chỉ mình bạn mở được. Hãy mở trang và bấm **Share** thì người review mới xem được.
+> Tab Artifacts đang là bản thử của GitHub, bật theo từng tài khoản. Người review không thấy tab thì vào ảnh đại diện → **Feature preview** → **Pull Request Artifacts** → **Enable**. Không dùng được tab này thì skill đăng hướng dẫn thành artifact trên claude.ai, khi đó bạn phải bấm **Share** thì người khác mới xem được.
 
 Gõ lệnh này nghĩa là bạn đồng ý push nhánh hiện tại và mở PR. Skill không tự commit phần còn dở, không force push và không merge. Kho không ở GitHub (GitLab, Forgejo...) thì skill push nhánh rồi đưa bạn nội dung và file để tự tạo PR.
 
@@ -152,6 +153,7 @@ Gõ lệnh này nghĩa là bạn đồng ý push nhánh hiện tại và mở PR
 |---|---|
 | `gh=old` | `brew upgrade gh` |
 | `gh=noauth` | `gh auth login` |
+| `pr_artifact=missing` | `gh extension install github/gh-pr-artifact` |
 | `Cannot find package 'playwright-core'` | Chạy lại bước 3 phần cài đặt |
 | `NO_SESSION` hoặc `LOGGED_OUT` | Chưa đăng nhập hoặc phiên hết hạn. Bảo Claude mở lại cửa sổ đăng nhập |
 | `FAIL <id> ... khong thay vung ...` | Xem ảnh trong `fail/`: kịch bản tìm sai chỗ, hoặc giao diện lỗi thật |
@@ -165,7 +167,8 @@ skills/
 │   ├── SKILL.md
 │   └── scripts/
 │       ├── preflight.sh    kiểm tra kho, nhánh, gh, PR đang mở
-│       └── media.sh        đổi tên, đổi định dạng, nén ảnh và video
+│       ├── media.sh        đổi tên, đổi định dạng, nén ảnh và video
+│       └── publish-guide.sh đăng hướng dẫn vào tab Artifacts của PR
 ├── evidence-fe/
 │   ├── SKILL.md
 │   └── scripts/
