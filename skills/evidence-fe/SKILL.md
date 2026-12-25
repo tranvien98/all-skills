@@ -1,6 +1,6 @@
 ---
 name: evidence-fe
-description: Tạo bằng chứng (evidence) cho thay đổi giao diện trước khi mở PR - chốt danh sách case với user rồi chụp ảnh khoanh vùng vào một trang HTML, hoặc quay video thao tác. Dùng khi user nói "tạo evidence", "bằng chứng FE", "chụp ảnh / quay video cho PR", hoặc khi /evidence-screenshot, /evidence-video gọi tới.
+description: Tạo bằng chứng (evidence) cho thay đổi giao diện trước khi mở PR - chốt danh sách case với user rồi chụp ảnh khoanh vùng vào một trang HTML, hoặc quay video thao tác. Dùng khi user nói "tạo evidence", "bằng chứng FE", "chụp ảnh / quay video cho PR", hoặc khi /evidence-plans, /evidence-screenshot, /evidence-video gọi tới.
 user-invocable: false
 ---
 
@@ -15,6 +15,8 @@ Có hai loại, chạy từ cùng một file kịch bản:
 | `screenshot` | `/evidence-screenshot` | `evidence-screenshot.html` (ảnh nhúng sẵn, khoanh vùng đánh số) và `shots/*.png` |
 | `video` | `/evidence-video` | `videos/*.mp4`, mỗi case một file có phụ đề và con trỏ, và `evidence-video.html` để xem tất cả |
 
+`/evidence-plans` chỉ chạy bước 1 rồi dừng; hai lệnh trên dùng lại `plan.md` đã chốt.
+
 User gọi bằng lời mà chưa rõ loại thì hỏi loại nào ngay trong câu hỏi đầu của bước evidence-plans.
 
 `$SK` = `~/.claude/skills/evidence-fe/scripts`.
@@ -24,7 +26,7 @@ User gọi bằng lời mà chưa rõ loại thì hỏi loại nào ngay trong c
 
 Đầu ra là `$EV/plan.md` mà user đã chốt. Chưa chốt thì chưa chụp.
 
-**Đã có `$EV/plan.md`:** hỏi user dùng lại hay lập lại. Dùng lại thì sang bước 2.
+**Đã có `$EV/plan.md`:** hỏi user dùng lại, sửa thêm hay lập lại. Dùng lại thì sang bước 2. Lệnh có nêu case chưa nằm trong plan thì thêm vào và chốt lại.
 
 **Tìm case:**
 

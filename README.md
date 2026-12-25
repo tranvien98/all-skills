@@ -7,7 +7,8 @@ Bộ hiện có giúp đi từ "code giao diện xong" tới "PR có bằng ch�
 ```mermaid
 flowchart LR
   A[Code xong] --> B{Có đổi giao diện?}
-  B -- Có --> C["/evidence-screenshot<br/>hoặc /evidence-video"]
+  B -- Có --> P["/evidence-plans<br/>chốt danh sách"]
+  P --> C["/evidence-screenshot<br/>hoặc /evidence-video"]
   C --> D[Bạn soát ảnh, video]
   D --> E["/pr-with-artifacts"]
   B -- Không --> E
@@ -19,11 +20,12 @@ flowchart LR
 | Skill | Gọi bằng | Làm gì |
 |---|---|---|
 | [pr-with-artifacts](skills/pr-with-artifacts/SKILL.md) | `/pr-with-artifacts` | Push nhánh, tạo hoặc cập nhật PR có ảnh, video ngay trong mô tả, kèm link một trang hướng dẫn HTML |
+| [evidence-plans](skills/evidence-plans/SKILL.md) | `/evidence-plans` | Gợi ý các trường hợp cần bằng chứng để bạn chọn, chốt vào `plan.md`. Chưa chụp, chưa quay |
 | [evidence-screenshot](skills/evidence-screenshot/SKILL.md) | `/evidence-screenshot` | Chụp ảnh từng trường hợp, khoanh vùng đánh số, gom vào một file HTML |
 | [evidence-video](skills/evidence-video/SKILL.md) | `/evidence-video` | Quay video thao tác, mỗi trường hợp một file mp4 có phụ đề và con trỏ chuột |
-| [evidence-fe](skills/evidence-fe/SKILL.md) | Không gọi trực tiếp | Quy trình và script dùng chung cho hai lệnh evidence. Claude cũng tự dùng khi bạn nói "tạo evidence" |
+| [evidence-fe](skills/evidence-fe/SKILL.md) | Không gọi trực tiếp | Quy trình và script dùng chung cho ba lệnh evidence. Claude cũng tự dùng khi bạn nói "tạo evidence" |
 
-`evidence-screenshot` và `evidence-video` chỉ là lệnh gọi tắt, **phải cài cùng `evidence-fe`**. `pr-with-artifacts` dùng độc lập được.
+`evidence-plans`, `evidence-screenshot` và `evidence-video` chỉ là lệnh gọi tắt, **phải cài cùng `evidence-fe`**. `pr-with-artifacts` dùng độc lập được.
 
 ## Yêu cầu
 
@@ -75,9 +77,9 @@ done
 npm install --prefix ~/.claude/skills/evidence-fe/scripts
 ```
 
-**4. Kiểm tra:** mở phiên Claude Code mới, gõ `/`, thấy `pr-with-artifacts`, `evidence-screenshot` và `evidence-video` là được.
+**4. Kiểm tra:** mở phiên Claude Code mới, gõ `/`, thấy `pr-with-artifacts`, `evidence-plans`, `evidence-screenshot` và `evidence-video` là được.
 
-Cập nhật về sau: `git -C ~/all-skills pull`. Gỡ một skill: xóa liên kết của nó, ví dụ `rm ~/.claude/skills/evidence-video`.
+Cập nhật về sau: `git -C ~/all-skills pull`, rồi chạy lại bước 2 để cài skill mới thêm. Gỡ một skill: xóa liên kết của nó, ví dụ `rm ~/.claude/skills/evidence-video`.
 
 ## Cách dùng
 
@@ -86,13 +88,16 @@ Cập nhật về sau: `git -C ~/all-skills pull`. Gỡ một skill: xóa liên 
 Mở Claude Code trong kho FE, ở nhánh vừa sửa:
 
 ```text
-/evidence-screenshot tab Lịch sử ở chi tiết đơn hàng, và trạng thái rỗng
-/evidence-video luồng tạo đơn hàng
+/evidence-plans tab Lịch sử ở chi tiết đơn hàng, và trạng thái rỗng
+/evidence-screenshot
+/evidence-video
 ```
+
+Chốt plan một lần bằng `/evidence-plans`, rồi chụp ảnh, quay video hoặc cả hai từ cùng plan đó. Gọi thẳng `/evidence-screenshot` hay `/evidence-video` cũng được: chưa có plan thì lệnh tự chạy bước chốt trước.
 
 Bỏ trống phần mô tả thì Claude tự gợi ý trường hợp từ diff. Các bước sẽ diễn ra:
 
-1. **Chốt danh sách.** Claude đưa các trường hợp để bạn chọn, ghi vào `plan.md`. Bạn chưa chốt thì chưa chụp.
+1. **Chốt danh sách (evidence-plans).** Claude đưa các trường hợp để bạn chọn, ghi vào `plan.md`. Bạn chưa chốt thì chưa chụp.
 2. **Chuẩn bị app.** Kiểm tra app đang chạy đúng code của nhánh. Cần đăng nhập thì Chrome mở ra, bạn tự đăng nhập rồi đóng cửa sổ.
 3. **Chụp hoặc quay.** Vùng khoanh đỏ cũng là phép kiểm: không thấy vùng đó trên màn hình thì trường hợp bị báo lỗi.
 4. **Soát và giao.** Claude mở xem lại từng ảnh, từng video rồi đưa bạn file HTML.
@@ -168,6 +173,7 @@ skills/
 │       ├── capture.mjs     chạy kịch bản, chụp ảnh hoặc quay video
 │       ├── report.mjs      xuất báo cáo HTML
 │       └── lib.mjs         hàm dùng chung
+├── evidence-plans/SKILL.md
 ├── evidence-screenshot/SKILL.md
 └── evidence-video/SKILL.md
 ```
